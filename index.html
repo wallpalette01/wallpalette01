@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallPalette — Premium Wallpapers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --black: #0e0e0e;
+      --white: #fafaf8;
+      --cream: #f5f0e8;
+      --gold: #a07840;
+      --gold-light: #c9a96e;
+      --warm-gray: #8a8278;
+      --text-light: #5a5550;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Montserrat', sans-serif; background: var(--white); color: var(--black); overflow-x: hidden; }
+
+    /* CURSOR */
+    .cursor { width: 10px; height: 10px; background: var(--gold); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .3s, height .3s; }
+    .cursor-ring { width: 36px; height: 36px; border: 1px solid var(--gold); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: left .08s, top .08s, width .3s, height .3s; opacity: .6; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; transition: background .4s, padding .4s, box-shadow .4s; }
+    nav.scrolled { background: rgba(250,250,248,.96); padding: 14px 60px; box-shadow: 0 1px 20px rgba(0,0,0,.08); backdrop-filter: blur(12px); }
+    .nav-logo { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--black); }
+    .nav-logo img.logo-img { height: 52px; width: auto; object-fit: contain; display: block; transition: opacity .3s, transform .3s; }
+    .nav-logo img.logo-img:hover { opacity: .88; transform: scale(1.04); }
+    .nav-logo span { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; letter-spacing: 1px; display: none; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { text-decoration: none; font-size: 11px; font-weight: 500; letter-spacing: 2px; color: var(--black); text-transform: uppercase; position: relative; padding-bottom: 3px; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--gold); transition: width .3s; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-actions { display: flex; align-items: center; gap: 20px; }
+    .nav-cart { background: var(--black); color: var(--white); border: none; padding: 10px 24px; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: background .3s, transform .2s; }
+    .nav-cart:hover { background: var(--gold); transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { width: 22px; height: 1px; background: var(--black); display: block; transition: .3s; }
+
+    /* HERO */
+    .hero { height: 100vh; min-height: 640px; position: relative; overflow: hidden; display: flex; align-items: center; background: linear-gradient(135deg,#f5f0e8 0%,#e8e0d0 100%); }
+    .hero-bg-img { position: absolute; inset: 0; background: url('assets/1000260491.jpg') center/cover no-repeat; opacity: .15; }
+    .hero-split { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 60px; gap: 60px; }
+    .hero-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .hero-eyebrow::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+    .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(48px,5.5vw,84px); font-weight: 300; line-height: 1.05; margin-bottom: 24px; }
+    .hero-title em { font-style: italic; color: var(--gold); }
+    .hero-subtitle { font-size: 13px; font-weight: 300; line-height: 1.9; color: var(--text-light); max-width: 380px; margin-bottom: 44px; }
+    .hero-cta-group { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .btn-primary { background: var(--black); color: var(--white); padding: 16px 40px; border: none; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; text-decoration: none; display: inline-block; transition: background .3s, transform .2s, box-shadow .3s; }
+    .btn-primary:hover { background: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(160,120,64,.3); }
+    .btn-ghost { color: var(--black); font-size: 11px; font-weight: 500; letter-spacing: 1px; text-decoration: none; display: flex; align-items: center; gap: 8px; transition: color .3s, gap .3s; }
+    .btn-ghost:hover { color: var(--gold); gap: 14px; }
+    .btn-ghost::after { content: '→'; font-size: 14px; }
+    .hero-visual { position: relative; height: 560px; }
+    .hero-img-main { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 88%; height: 500px; object-fit: cover; box-shadow: -20px 20px 60px rgba(0,0,0,.18); }
+    .hero-img-accent { position: absolute; left: -20px; bottom: 30px; width: 150px; height: 190px; object-fit: cover; box-shadow: 10px 10px 40px rgba(0,0,0,.15); border: 6px solid var(--white); }
+    .hero-stat { position: absolute; right: 16px; bottom: 40px; background: var(--white); padding: 18px 24px; box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+    .hero-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 600; color: var(--gold); display: block; }
+    .hero-stat-label { font-size: 9px; letter-spacing: 2px; color: var(--warm-gray); text-transform: uppercase; }
+    .hero-scroll { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--warm-gray); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; animation: bounce 2s infinite; }
+    .hero-scroll::after { content: ''; width: 1px; height: 50px; background: var(--warm-gray); }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+    /* MARQUEE */
+    .marquee-strip { background: var(--black); color: var(--white); padding: 14px 0; overflow: hidden; }
+    .marquee-track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+    .marquee-item { font-size: 10px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; padding: 0 40px; }
+    .marquee-dot { color: var(--gold); }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* SECTION HEADER */
+    .section-header { text-align: center; margin-bottom: 60px; }
+    .section-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 14px; display: block; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(34px,4vw,56px); font-weight: 300; line-height: 1.15; }
+    .section-title em { font-style: italic; }
+    .section-divider { width: 60px; height: 1px; background: var(--gold); margin: 20px auto 0; }
+
+    /* PRODUCTS */
+    .products { padding: 100px 60px; background: var(--cream); }
+    .products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 1300px; margin: 0 auto 48px; }
+
+    /* PRODUCT CARD — vertical layout */
+    .product-card {
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 2px 20px rgba(0,0,0,.06);
+      transition: transform .4s cubic-bezier(.25,.46,.45,.94), box-shadow .4s;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translateY(0);
+    }
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 24px 60px rgba(0,0,0,.14); }
+
+    /* IMAGE TOP */
+    .product-img-wrap { position: relative; overflow: hidden; width: 100%; height: 280px; flex-shrink: 0; background: #f0ede8; }
+    .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.25,.46,.45,.94); }
+    .product-card:hover .product-img-wrap img { transform: scale(1.08); }
+
+    /* BADGES */
+    .product-badge { position: absolute; top: 14px; left: 14px; background: var(--black); color: var(--white); font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 5px 12px; z-index: 2; }
+    .product-badge.sale { background: var(--gold); }
+    .product-badge.hot { background: #c0392b; }
+
+    /* STOCK BADGE */
+    .stock-badge {
+      position: absolute; top: 14px; right: 14px;
+      background: rgba(14,14,14,.82);
+      color: #fff;
+      font-size: 9px; font-weight: 700; letter-spacing: 1px;
+      padding: 5px 10px;
+      border-radius: 2px;
+      z-index: 3;
+      display: flex; align-items: center; gap: 5px;
+      animation: stockPulse 2s ease-in-out infinite;
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+    }
+    .stock-badge .fire { font-size: 12px; }
+    @keyframes stockPulse {
+      0%,100%{ box-shadow: 0 0 0 0 rgba(192,57,43,.0); }
+      50%{ box-shadow: 0 0 0 5px rgba(192,57,43,.18); }
+    }
+
+    /* VIEWER BADGE */
+    .viewer-badge {
+      position: absolute; bottom: 12px; left: 12px;
+      background: rgba(10,10,10,.78);
+      color: #fff;
+      font-size: 9px; font-weight: 600; letter-spacing: .5px;
+      padding: 5px 10px; border-radius: 20px;
+      z-index: 3;
+      display: flex; align-items: center; gap: 6px;
+      backdrop-filter: blur(6px);
+      transition: background .4s;
+    }
+    .viewer-dot { width: 7px; height: 7px; background: #2ecc71; border-radius: 50%; display: inline-block; animation: viewerPulse 1.4s ease-in-out infinite; flex-shrink: 0; }
+    @keyframes viewerPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.7)} }
+    .viewer-badge.up .viewer-dot { background: #2ecc71; }
+    .viewer-badge.down .viewer-dot { background: #e74c3c; }
+
+    /* QUICK ACTIONS */
+    .product-actions { position: absolute; bottom: 12px; right: 12px; display: flex; flex-direction: column; gap: 7px; opacity: 0; transform: translateX(16px); transition: opacity .3s, transform .3s; z-index: 4; }
+    .product-card:hover .product-actions { opacity: 1; transform: translateX(0); }
+    .action-btn { width: 38px; height: 38px; background: var(--white); border: none; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+    .action-btn:hover { background: var(--gold); transform: scale(1.1); }
+
+    /* INFO BOTTOM */
+    .product-info { padding: 20px 20px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .product-cat { font-size: 9px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+    .product-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; line-height: 1.2; color: var(--black); }
+    .product-size { font-size: 10px; color: var(--warm-gray); letter-spacing: .5px; }
+    .product-swatches { display: flex; gap: 6px; margin-top: 2px; }
+    .swatch { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 1px rgba(0,0,0,.15); cursor: pointer; transition: transform .2s; }
+    .swatch:hover { transform: scale(1.3); }
+
+    /* STOCK BAR */
+    .stock-bar-wrap { margin-top: 6px; }
+    .stock-bar-label { font-size: 9px; color: var(--warm-gray); letter-spacing: .5px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .stock-bar-track { height: 3px; background: #e8e0d0; border-radius: 2px; overflow: hidden; }
+    .stock-bar-fill { height: 100%; background: linear-gradient(90deg,#c9a96e,#c0392b); border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(.25,.46,.45,.94); }
+
+    /* FOOTER INFO */
+    .product-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 12px; border-top: 1px solid #f0ede8; }
+    .product-price { font-size: 15px; font-weight: 600; color: var(--black); }
+    .product-price s { color: var(--warm-gray); font-weight: 300; font-size: 12px; margin-right: 6px; }
+    .product-stars { color: var(--gold); font-size: 11px; letter-spacing: 1px; }
+
+    /* QUANTITY SELECTOR */
+    .qty-selector {
+      display: flex; align-items: center; gap: 0; margin-top: 12px;
+      border: 1px solid #e8e0d0; width: fit-content;
+    }
+    .qty-btn {
+      width: 34px; height: 34px; background: var(--white); border: none;
+      font-size: 16px; font-weight: 500; color: var(--black); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s; line-height: 1; flex-shrink: 0;
+    }
+    .qty-btn:hover { background: var(--gold); color: var(--white); }
+    .qty-display {
+      width: 44px; height: 34px; text-align: center; border: none;
+      border-left: 1px solid #e8e0d0; border-right: 1px solid #e8e0d0;
+      font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 600;
+      color: var(--black); background: var(--white); outline: none;
+    }
+    .qty-total {
+      font-size: 10px; color: var(--warm-gray); margin-top: 5px; letter-spacing: .5px;
+      min-height: 14px; transition: color .3s;
+    }
+    .qty-total span { color: var(--gold); font-weight: 700; font-size: 12px; }
+
+    /* BUY / WHATSAPP BUTTONS */
+    .product-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-buy {
+      flex: 1; background: var(--black); color: var(--white);
+      border: none; padding: 11px 10px;
+      font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+      transition: background .3s, transform .2s;
+    }
+    .btn-buy:hover { background: var(--gold); transform: translateY(-1px); }
+    .btn-wa {
+      flex: 1; background: #25d366; color: #fff;
+      border: none; padding: 11px 10px;
+      font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background .3s, transform .2s;
+    }
+    .btn-wa:hover { background: #128c7e; transform: translateY(-1px); }
+    .btn-wa svg { width: 14px; height: 14px; fill: #fff; flex-shrink: 0; }
+
+    /* CATEGORIES */
+    .categories { padding: 100px 60px; background: var(--white); }
+    .categories-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 320px 320px; gap: 14px; max-width: 1300px; margin: 0 auto; }
+    .cat-card { position: relative; overflow: hidden; cursor: pointer; background: var(--cream); }
+    .cat-card:first-child { grid-row: span 2; }
+    .cat-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.25,.46,.45,.94), filter .5s; filter: brightness(.88); }
+    .cat-card:hover img { transform: scale(1.06); filter: brightness(.7); }
+    .cat-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 60%); }
+    .cat-info { position: absolute; bottom: 28px; left: 28px; right: 28px; color: var(--white); }
+    .cat-tag { font-size: 9px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); margin-bottom: 8px; display: block; }
+    .cat-name { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; }
+    .cat-count { font-size: 10px; letter-spacing: 1px; opacity: .7; margin-top: 4px; }
+    .cat-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(.8); background: var(--white); color: var(--black); padding: 12px 28px; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; border: none; cursor: pointer; opacity: 0; transition: opacity .4s, transform .4s; }
+    .cat-card:hover .cat-btn { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+    /* ABOUT */
+    .about-strip { display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; }
+    .about-visual { position: relative; overflow: hidden; }
+    .about-visual img { width: 100%; height: 100%; object-fit: cover; }
+    .about-visual-overlay { position: absolute; inset: 0; background: linear-gradient(to right, transparent 60%, var(--white)); }
+    .about-content { display: flex; flex-direction: column; justify-content: center; padding: 80px 80px 80px 60px; background: var(--white); }
+    .about-content .section-header { text-align: left; margin-bottom: 28px; }
+    .about-content .section-divider { margin: 20px 0 0; }
+    .about-desc { font-size: 13px; font-weight: 300; line-height: 2; color: var(--text-light); margin-bottom: 36px; }
+    .about-stats { display: flex; gap: 40px; margin-bottom: 36px; }
+    .about-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; color: var(--black); display: block; }
+    .about-stat-label { font-size: 10px; letter-spacing: 2px; color: var(--warm-gray); text-transform: uppercase; }
+
+    /* GALLERY */
+    .gallery { padding: 100px 60px; background: var(--white); }
+    .gallery-masonry { columns: 3; column-gap: 14px; max-width: 1300px; margin: 0 auto; }
+    .gallery-item { break-inside: avoid; margin-bottom: 14px; position: relative; overflow: hidden; cursor: pointer; background: var(--cream); }
+    .gallery-item img { width: 100%; display: block; transition: transform .6s ease, filter .4s; filter: brightness(.92); }
+    .gallery-item:hover img { transform: scale(1.05); filter: brightness(.7); }
+    .gallery-item-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .4s; background: rgba(14,14,14,.3); }
+    .gallery-item:hover .gallery-item-overlay { opacity: 1; }
+    .gallery-zoom { color: var(--white); font-size: 28px; }
+
+    /* PROCESS */
+    .process { padding: 100px 60px; background: var(--black); color: var(--white); }
+    .process-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 40px; max-width: 1300px; margin: 0 auto; }
+    .process-step { text-align: center; padding: 40px 20px; position: relative; }
+    .process-step::after { content: ''; position: absolute; right: 0; top: 40px; width: 1px; height: 60%; background: rgba(255,255,255,.1); }
+    .process-step:last-child::after { display: none; }
+    .step-num { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 300; color: rgba(160,120,64,.2); line-height: 1; margin-bottom: 12px; }
+    .step-icon { font-size: 26px; margin-bottom: 14px; }
+    .step-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; margin-bottom: 12px; }
+    .step-desc { font-size: 12px; font-weight: 300; line-height: 1.9; color: rgba(255,255,255,.55); }
+
+    /* TESTIMONIALS */
+    .testimonials { padding: 100px 60px; background: var(--cream); }
+    .testimonials-track { display: flex; gap: 24px; max-width: 1300px; margin: 0 auto; overflow-x: auto; padding-bottom: 20px; scrollbar-width: none; }
+    .testimonials-track::-webkit-scrollbar { display: none; }
+    .testimonial-card { min-width: 340px; background: var(--white); padding: 36px; flex-shrink: 0; }
+    .quote-mark { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 300; color: var(--gold); line-height: .6; margin-bottom: 20px; display: block; }
+    .testimonial-text { font-size: 13px; font-weight: 300; line-height: 1.9; color: var(--text-light); margin-bottom: 24px; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 14px; }
+    .author-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid var(--gold); overflow: hidden; background: var(--cream); }
+    .author-name { font-size: 12px; font-weight: 600; }
+    .author-loc { font-size: 10px; color: var(--warm-gray); letter-spacing: 1px; margin-top: 2px; }
+    .author-stars { font-size: 10px; color: var(--gold); margin-top: 3px; }
+
+    /* RECENTLY VIEWED */
+    .recently-viewed { padding: 60px 60px 80px; background: var(--black); position: relative; overflow: hidden; }
+    .recently-viewed::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .rv-header { display: flex; align-items: center; justify-content: space-between; max-width: 1300px; margin: 0 auto 32px; }
+    .rv-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--white); display: flex; align-items: center; gap: 12px; }
+    .rv-title span { font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-family: 'Montserrat', sans-serif; }
+    .rv-clear { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.3); background: none; border: 1px solid rgba(255,255,255,.1); padding: 8px 18px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: color .3s, border-color .3s; }
+    .rv-clear:hover { color: var(--gold); border-color: var(--gold); }
+    .rv-empty { max-width: 1300px; margin: 0 auto; text-align: center; padding: 40px 0; color: rgba(255,255,255,.2); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .rv-empty-icon { font-size: 36px; opacity: .3; }
+    .rv-track-wrap { max-width: 1300px; margin: 0 auto; position: relative; }
+    .rv-track { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--gold) rgba(255,255,255,.05); }
+    .rv-track::-webkit-scrollbar { height: 3px; }
+    .rv-track::-webkit-scrollbar-track { background: rgba(255,255,255,.05); }
+    .rv-track::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+    .rv-card { min-width: 160px; max-width: 160px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); cursor: pointer; flex-shrink: 0; transition: transform .3s, border-color .3s, background .3s; position: relative; overflow: hidden; }
+    .rv-card:hover { transform: translateY(-6px); border-color: var(--gold); background: rgba(160,120,64,.08); }
+    .rv-card-img { width: 100%; height: 110px; object-fit: cover; display: block; transition: transform .5s; filter: brightness(.85); }
+    .rv-card:hover .rv-card-img { transform: scale(1.08); filter: brightness(1); }
+    .rv-card-info { padding: 10px 12px 12px; }
+    .rv-card-name { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 400; color: var(--white); line-height: 1.3; margin-bottom: 4px; }
+    .rv-card-price { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: .5px; }
+    .rv-card-time { font-size: 9px; color: rgba(255,255,255,.3); letter-spacing: 1px; margin-top: 3px; }
+    .rv-card-badge { position: absolute; top: 8px; left: 8px; background: var(--gold); color: var(--black); font-size: 7px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 7px; }
+    .rv-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; background: var(--gold); border: none; color: var(--black); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5; transition: background .3s, transform .2s; }
+    .rv-arrow:hover { background: var(--white); transform: translateY(-50%) scale(1.1); }
+    .rv-arrow.left { left: -18px; }
+    .rv-arrow.right { right: -18px; }
+    .rv-count-pill { display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--black); font-size: 9px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; margin-left: 8px; font-family: 'Montserrat', sans-serif; }
+
+    /* NEWSLETTER */
+    .newsletter { padding: 100px 60px; background: var(--white); text-align: center; }
+    .newsletter-inner { max-width: 560px; margin: 0 auto; }
+    .newsletter-sub { font-size: 13px; font-weight: 300; color: var(--text-light); line-height: 1.9; margin-bottom: 36px; }
+    .newsletter-form { display: flex; }
+    .newsletter-input { flex: 1; padding: 16px 20px; border: 1px solid #ddd; border-right: none; font-family: 'Montserrat', sans-serif; font-size: 12px; outline: none; background: var(--cream); transition: border-color .3s; }
+    .newsletter-input:focus { border-color: var(--gold); }
+    .newsletter-btn { background: var(--black); color: var(--white); padding: 16px 28px; border: none; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; transition: background .3s; white-space: nowrap; }
+    .newsletter-btn:hover { background: var(--gold); }
+
+    /* FOOTER */
+    footer { background: var(--black); color: var(--white); padding: 80px 60px 40px; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+    .footer-brand p { font-size: 12px; font-weight: 300; line-height: 1.9; color: rgba(255,255,255,.5); max-width: 260px; margin-bottom: 24px; margin-top: 16px; }
+    .footer-logo-text { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; color: var(--white); letter-spacing: 1px; }
+    .footer-logo-sub { font-size: 9px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; margin-top: 4px; }
+    .footer-logo-img { height: 70px; width: auto; object-fit: contain; display: block; margin-bottom: 8px; filter: brightness(0) invert(1); opacity: .9; }
+    .social-links { display: flex; gap: 12px; }
+    .social-link { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: border-color .3s, background .3s; text-decoration: none; color: var(--white); }
+    .social-link:hover { border-color: var(--gold); background: var(--gold); }
+    .footer-col h4 { font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 12px; }
+    .footer-col ul li a { text-decoration: none; color: rgba(255,255,255,.5); font-size: 12px; font-weight: 300; transition: color .3s; }
+    .footer-col ul li a:hover { color: var(--gold); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-bottom p { font-size: 11px; color: rgba(255,255,255,.35); }
+    .footer-payments { display: flex; gap: 10px; }
+    .payment-badge { background: rgba(255,255,255,.08); padding: 4px 10px; font-size: 9px; letter-spacing: 1px; color: rgba(255,255,255,.4); }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 28px; left: 28px; z-index: 9000;
+      background: var(--white); color: var(--black);
+      padding: 16px 20px; box-shadow: 0 8px 40px rgba(0,0,0,.15);
+      display: flex; align-items: center; gap: 12px;
+      transform: translateX(-120%); transition: transform .5s cubic-bezier(.25,.46,.45,.94);
+      max-width: 320px; border-left: 3px solid var(--gold);
+    }
+    .toast.show { transform: translateX(0); }
+    .toast-icon { font-size: 22px; flex-shrink: 0; }
+    .toast-text { font-size: 11px; line-height: 1.6; }
+    .toast-name { font-weight: 700; font-size: 12px; margin-bottom: 2px; }
+    .toast-time { font-size: 9px; color: var(--warm-gray); margin-top: 3px; letter-spacing: .5px; }
+
+    /* LIGHTBOX */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.95); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .4s; }
+    .lightbox.active { opacity: 1; pointer-events: all; }
+    .lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 24px; right: 32px; color: var(--white); font-size: 32px; cursor: pointer; background: none; border: none; opacity: .7; transition: opacity .2s; }
+    .lightbox-close:hover { opacity: 1; }
+
+    /* MOBILE MENU */
+    .mobile-menu { position: fixed; inset: 0; background: var(--white); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; transform: translateX(100%); transition: transform .5s cubic-bezier(.77,0,.175,1); }
+    .mobile-menu.open { transform: translateX(0); }
+    .mobile-menu a { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 300; text-decoration: none; color: var(--black); transition: color .3s; }
+    .mobile-menu a:hover { color: var(--gold); }
+    .mobile-close { position: absolute; top: 24px; right: 28px; background: none; border: none; font-size: 28px; cursor: pointer; color: var(--black); }
+
+    /* FADE UP */
+    .fade-up { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .hero-split { grid-template-columns: 1fr; padding: 0 40px; }
+      .hero-visual { display: none; }
+      .categories-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .cat-card:first-child { grid-row: span 1; }
+      .products-grid { grid-template-columns: repeat(2,1fr); }
+      .about-strip { grid-template-columns: 1fr; }
+      .about-visual { height: 340px; }
+      .about-visual-overlay { display: none; }
+      .process-grid { grid-template-columns: repeat(2,1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      nav.scrolled { padding: 12px 24px; }
+      .nav-links, .nav-cart { display: none; }
+      .hamburger { display: flex; }
+      .hero { padding-top: 80px; }
+      .hero-split { padding: 0 24px; }
+      .categories { padding: 60px 24px; }
+      .categories-grid { grid-template-columns: 1fr; }
+      .products { padding: 60px 24px; }
+      .products-grid { grid-template-columns: 1fr; }
+      .gallery { padding: 60px 24px; }
+      .gallery-masonry { columns: 2; }
+      .process { padding: 60px 24px; }
+      .process-grid { grid-template-columns: 1fr 1fr; }
+      .testimonials { padding: 60px 24px; }
+      .newsletter { padding: 60px 24px; }
+      .newsletter-form { flex-direction: column; }
+      .newsletter-input { border-right: 1px solid #ddd; border-bottom: none; }
+      footer { padding: 60px 24px 32px; }
+      .footer-top { grid-template-columns: 1fr; gap: 36px; }
+      .about-content { padding: 48px 24px; }
+      .about-stats { gap: 24px; }
+      .toast { left: 16px; right: 16px; max-width: none; bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#">Home</a>
+  <a href="#">Collections</a>
+  <a href="#">Gallery</a>
+  <a href="#">About</a>
+  <a href="#">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <img class="logo-img" src="assets/1000261089.jpg" alt="WallPalette Logo">
+    <span>WallPalette</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Collections</a></li>
+    <li><a href="#">Gallery</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-cart" id="cartBtn">🛒 Cart (0)</button>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-img"></div>
+  <div class="hero-split">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Premium Collection 2026</div>
+      <h1 class="hero-title">Transform<br>Your <em>Walls</em><br>Into Art</h1>
+      <p class="hero-subtitle">Peel & stick wallpapers crafted for those who believe their space should be as extraordinary as their vision. Premium marble, wood, and luxury finishes.</p>
+      <div class="hero-cta-group">
+        <a href="#products" class="btn-primary">Shop Collection</a>
+        <a href="#gallery" class="btn-ghost">View Gallery</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img class="hero-img-main" src="assets/1000260510.jpg" alt="Wallpaper Room">
+      <img class="hero-img-accent" src="assets/1000260491.jpg" alt="Marble Wallpaper">
+      <div class="hero-stat">
+        <span class="hero-stat-num">500+</span>
+        <div class="hero-stat-label">Unique Designs</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span class="marquee-item">Peel & Stick <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Marble Finishes <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Wood Textures <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Easy Install <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Pack of 2 & 3 <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Waterproof <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Premium Quality <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Fast Delivery <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Peel & Stick <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Marble Finishes <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Wood Textures <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Easy Install <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Pack of 2 & 3 <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Waterproof <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Premium Quality <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Fast Delivery <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="section-header fade-up">
+    <span class="section-eyebrow">Editor's Selection</span>
+    <h2 class="section-title">Our <em>Collections</em></h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="products-grid" id="productsGrid">
+
+    <!-- Card 1: Rose Gold Marble -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="assets/1000260491.jpg" alt="Rose Gold Marble">
+        <span class="product-badge sale">Best Seller</span>
+        <div class="stock-badge" id="stock1"><span class="fire">🔥</span> Only 3 Left!</div>
+        <div class="viewer-badge" id="viewer1"><span class="viewer-dot"></span> <span class="viewer-count">23</span> viewing now</div>
+        <div class="product-actions">
+          <button class="action-btn wish-btn">♡</button>
+          <button class="action-btn cart-add-btn">⊕</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">Marble Series</div>
+        <div class="product-name">Rose Gold Marble</div>
+        <div class="product-size">40×300 cm · Pack of 3 · Peel & Stick</div>
+        <div class="product-swatches">
+          <div class="swatch" style="background:#c9a0a8"></div>
+          <div class="swatch" style="background:#d4af7a"></div>
+          <div class="swatch" style="background:#8b5e6a"></div>
+        </div>
+        <div class="stock-bar-wrap">
+          <div class="stock-bar-label"><span>3 left · 47 sold</span><span style="color:var(--gold);font-weight:600">94% sold</span></div>
+          <div class="stock-bar-track"><div class="stock-bar-fill" data-width="94"></div></div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><s>₹899</s> ₹599</div>
+          <div class="product-stars">★★★★★</div>
+        </div>
+        <div class="qty-selector">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input class="qty-display" type="text" value="1" readonly>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+        <div class="qty-total">Total: <span>₹599</span></div>
+        <div class="product-btns">
+          <button class="btn-buy cart-add-btn">Buy Now</button>
+          <button class="btn-wa" onclick="sendWAQty(this,'Rose Gold Marble Wallpaper',599,'₹899','40×300 cm','Pack of 3','Peel & Stick')">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: 3D Gold Diamond -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="assets/1000260510.jpg" alt="3D Gold Diamond">
+        <span class="product-badge hot">🔥 Hot</span>
+        <div class="stock-badge" id="stock2"><span class="fire">⚡</span> Only 5 Left!</div>
+        <div class="viewer-badge" id="viewer2"><span class="viewer-dot"></span> <span class="viewer-count">17</span> viewing now</div>
+        <div class="product-actions">
+          <button class="action-btn wish-btn">♡</button>
+          <button class="action-btn cart-add-btn">⊕</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">3D Luxury Series</div>
+        <div class="product-name">3D Gold Diamond</div>
+        <div class="product-size">40×100 cm · Pack of 2 · Buy 1 Get 1 Free</div>
+        <div class="product-swatches">
+          <div class="swatch" style="background:#f0ede0"></div>
+          <div class="swatch" style="background:#c9a96e"></div>
+          <div class="swatch" style="background:#8b7355"></div>
+        </div>
+        <div class="stock-bar-wrap">
+          <div class="stock-bar-label"><span>5 left · 62 sold</span><span style="color:var(--gold);font-weight:600">88% sold</span></div>
+          <div class="stock-bar-track"><div class="stock-bar-fill" data-width="88"></div></div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><s>₹799</s> ₹449</div>
+          <div class="product-stars">★★★★★</div>
+        </div>
+        <div class="qty-selector">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input class="qty-display" type="text" value="1" readonly>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+        <div class="qty-total">Total: <span>₹449</span></div>
+        <div class="product-btns">
+          <button class="btn-buy cart-add-btn">Buy Now</button>
+          <button class="btn-wa" onclick="sendWAQty(this,'3D Gold Diamond Wallpaper',449,'₹799','40×100 cm','Pack of 2 — Buy 1 Get 1 Free','3D Luxury Finish')">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Teak Wood Panel -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="assets/1000260354.jpg" alt="Teak Wood Panel">
+        <span class="product-badge">New</span>
+        <div class="stock-badge" id="stock3"><span class="fire">🔥</span> Only 2 Left!</div>
+        <div class="viewer-badge" id="viewer3"><span class="viewer-dot"></span> <span class="viewer-count">31</span> viewing now</div>
+        <div class="product-actions">
+          <button class="action-btn wish-btn">♡</button>
+          <button class="action-btn cart-add-btn">⊕</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">Wood Series</div>
+        <div class="product-name">Teak Wood Panel</div>
+        <div class="product-size">40×300 cm · Peel & Stick · Self Adhesive</div>
+        <div class="product-swatches">
+          <div class="swatch" style="background:#8b6340"></div>
+          <div class="swatch" style="background:#0e0e0e"></div>
+          <div class="swatch" style="background:#c4a47a"></div>
+        </div>
+        <div class="stock-bar-wrap">
+          <div class="stock-bar-label"><span>2 left · 58 sold</span><span style="color:var(--gold);font-weight:600">97% sold</span></div>
+          <div class="stock-bar-track"><div class="stock-bar-fill" data-width="97"></div></div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><s>₹999</s> ₹699</div>
+          <div class="product-stars">★★★★★</div>
+        </div>
+        <div class="qty-selector">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input class="qty-display" type="text" value="1" readonly>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+        <div class="qty-total">Total: <span>₹699</span></div>
+        <div class="product-btns">
+          <button class="btn-buy cart-add-btn">Buy Now</button>
+          <button class="btn-wa" onclick="sendWAQty(this,'Teak Wood Panel Wallpaper',699,'₹999','40×300 cm','Single Roll','Peel & Stick Self Adhesive')">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Classic Black Marble -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="assets/1000260070.jpg" alt="Black Marble Elite">
+        <span class="product-badge sale">Top Pick</span>
+        <div class="stock-badge" id="stock4"><span class="fire">🔥</span> Only 4 Left!</div>
+        <div class="viewer-badge" id="viewer4"><span class="viewer-dot"></span> <span class="viewer-count">28</span> viewing now</div>
+        <div class="product-actions">
+          <button class="action-btn wish-btn">♡</button>
+          <button class="action-btn cart-add-btn">⊕</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">Marble Series</div>
+        <div class="product-name">Black Marble Elite</div>
+        <div class="product-size">40×300 cm · Pack of 2 · Glossy Finish</div>
+        <div class="product-swatches">
+          <div class="swatch" style="background:#1a1a1a"></div>
+          <div class="swatch" style="background:#888"></div>
+          <div class="swatch" style="background:#fff;border:1px solid #ccc"></div>
+        </div>
+        <div class="stock-bar-wrap">
+          <div class="stock-bar-label"><span>4 left · 51 sold</span><span style="color:var(--gold);font-weight:600">93% sold</span></div>
+          <div class="stock-bar-track"><div class="stock-bar-fill" data-width="93"></div></div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><s>₹849</s> ₹549</div>
+          <div class="product-stars">★★★★★</div>
+        </div>
+        <div class="qty-selector">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input class="qty-display" type="text" value="1" readonly>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+        <div class="qty-total">Total: <span>₹549</span></div>
+        <div class="product-btns">
+          <button class="btn-buy cart-add-btn">Buy Now</button>
+          <button class="btn-wa" onclick="sendWAQty(this,'Black Marble Elite Wallpaper',549,'₹849','40×300 cm','Pack of 2','Glossy Finish')">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Dark Walnut Wood -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="assets/1000260413.jpg" alt="Dark Walnut Wood">
+        <span class="product-badge">Pack of 3</span>
+        <div class="stock-badge" id="stock5"><span class="fire">⚡</span> Only 6 Left!</div>
+        <div class="viewer-badge" id="viewer5"><span class="viewer-dot"></span> <span class="viewer-count">19</span> viewing now</div>
+        <div class="product-actions">
+          <button class="action-btn wish-btn">♡</button>
+          <button class="action-btn cart-add-btn">⊕</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">Wood Series</div>
+        <div class="product-name">Dark Walnut Wood</div>
+        <div class="product-size">45×200 cm · Pack of 3 · Matte Finish</div>
+        <div class="product-swatches">
+          <div class="swatch" style="background:#3d1f0e"></div>
+          <div class="swatch" style="background:#6b3a1f"></div>
+          <div class="swatch" style="background:#9c6030"></div>
+        </div>
+        <div class="stock-bar-wrap">
+          <div class="stock-bar-label"><span>6 left · 39 sold</span><span style="color:var(--gold);font-weight:600">87% sold</span></div>
+          <div class="stock-bar-track"><div class="stock-bar-fill" data-width="87"></div></div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><s>₹1099</s> ₹749</div>
+          <div class="product-stars">★★★★☆</div>
+        </div>
+        <div class="qty-selector">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input class="qty-display" type="text" value="1" readonly>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+        <div class="qty-total">Total: <span>₹749</span></div>
+        <div class="product-btns">
+          <button class="btn-buy cart-add-btn">Buy Now</button>
+          <button class="btn-wa" onclick="sendWAQty(this,'Dark Walnut Wood Wallpaper',749,'₹1099','45×200 cm','Pack of 3','Matte Finish')">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: White Carrara Marble -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="assets/1000260111.jpg" alt="White Carrara Marble">
+        <span class="product-badge sale">Sale</span>
+        <div class="stock-badge" id="stock6"><span class="fire">🔥</span> Only 7 Left!</div>
+        <div class="viewer-badge" id="viewer6"><span class="viewer-dot"></span> <span class="viewer-count">14</span> viewing now</div>
+        <div class="product-actions">
+          <button class="action-btn wish-btn">♡</button>
+          <button class="action-btn cart-add-btn">⊕</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">Marble Series</div>
+        <div class="product-name">White Carrara Marble</div>
+        <div class="product-size">40×300 cm · Pack of 3 · Peel & Stick</div>
+        <div class="product-swatches">
+          <div class="swatch" style="background:#f5f5f5;border:1px solid #ddd"></div>
+          <div class="swatch" style="background:#888"></div>
+          <div class="swatch" style="background:#c8c8c8"></div>
+        </div>
+        <div class="stock-bar-wrap">
+          <div class="stock-bar-label"><span>7 left · 43 sold</span><span style="color:var(--gold);font-weight:600">86% sold</span></div>
+          <div class="stock-bar-track"><div class="stock-bar-fill" data-width="86"></div></div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><s>₹799</s> ₹499</div>
+          <div class="product-stars">★★★★★</div>
+        </div>
+        <div class="qty-selector">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input class="qty-display" type="text" value="1" readonly>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+        <div class="qty-total">Total: <span>₹499</span></div>
+        <div class="product-btns">
+          <button class="btn-buy cart-add-btn">Buy Now</button>
+          <button class="btn-wa" onclick="sendWAQty(this,'White Carrara Marble Wallpaper',499,'₹799','40×300 cm','Pack of 3','Peel & Stick')">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="products-cta fade-up" style="text-align:center">
+    <a href="#" class="btn-primary">View All Products</a>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories" id="collections">
+  <div class="section-header fade-up">
+    <span class="section-eyebrow">Browse By Room</span>
+    <h2 class="section-title">Find Your Perfect <em>Space</em></h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-card fade-up">
+      <img src="assets/1000260510.jpg" alt="Living Room">
+      <div class="cat-overlay"></div>
+      <div class="cat-info"><span class="cat-tag">Most Popular</span><div class="cat-name">Living Room</div><div class="cat-count">148 Designs</div></div>
+      <button class="cat-btn">Explore</button>
+    </div>
+    <div class="cat-card fade-up">
+      <img src="assets/1000260491.jpg" alt="Bedroom">
+      <div class="cat-overlay"></div>
+      <div class="cat-info"><span class="cat-tag">Trending</span><div class="cat-name">Bedroom</div><div class="cat-count">96 Designs</div></div>
+      <button class="cat-btn">Explore</button>
+    </div>
+    <div class="cat-card fade-up">
+      <img src="assets/1000260354.jpg" alt="Office">
+      <div class="cat-overlay"></div>
+      <div class="cat-info"><span class="cat-tag">New In</span><div class="cat-name">Office</div><div class="cat-count">72 Designs</div></div>
+      <button class="cat-btn">Explore</button>
+    </div>
+    <div class="cat-card fade-up">
+      <img src="assets/1000260070.jpg" alt="Kitchen">
+      <div class="cat-overlay"></div>
+      <div class="cat-info"><span class="cat-tag">Abstract</span><div class="cat-name">Kitchen & Bath</div><div class="cat-count">84 Designs</div></div>
+      <button class="cat-btn">Explore</button>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<div class="about-strip">
+  <div class="about-visual">
+    <img src="assets/1000260212.jpg" alt="About WallPalette">
+    <div class="about-visual-overlay"></div>
+  </div>
+  <div class="about-content">
+    <div class="section-header">
+      <span class="section-eyebrow">Our Story</span>
+      <h2 class="section-title">Art Meets <em>Architecture</em></h2>
+      <div class="section-divider"></div>
+    </div>
+    <p class="about-desc">WallPalette was born from the belief that walls are not boundaries — they are canvases. Every design in our collection is thoughtfully crafted for those who understand the transformative power of pattern, texture, and colour in a living space.</p>
+    <div class="about-stats">
+      <div><span class="about-stat-num">12k+</span><span class="about-stat-label">Happy Homes</span></div>
+      <div><span class="about-stat-num">500+</span><span class="about-stat-label">Designs</span></div>
+      <div><span class="about-stat-num">8</span><span class="about-stat-label">Years</span></div>
+    </div>
+    <a href="#" class="btn-primary">Our Story</a>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="section-header fade-up" style="max-width:1300px;margin:0 auto 60px">
+    <span class="section-eyebrow" style="color:var(--gold-light)">How It Works</span>
+    <h2 class="section-title" style="color:var(--white)">From Wall to <em>Wonder</em></h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="process-grid">
+    <div class="process-step fade-up"><div class="step-num">01</div><div class="step-icon">🎨</div><div class="step-title">Choose Design</div><p class="step-desc">Browse 500+ patterns, filter by room, mood, or color palette.</p></div>
+    <div class="process-step fade-up" style="transition-delay:.1s"><div class="step-num">02</div><div class="step-icon">📐</div><div class="step-title">Measure & Order</div><p class="step-desc">Enter wall dimensions. We calculate exact quantities — no waste.</p></div>
+    <div class="process-step fade-up" style="transition-delay:.2s"><div class="step-num">03</div><div class="step-icon">📦</div><div class="step-title">Fast Delivery</div><p class="step-desc">Packaged and shipped in 3–5 days. Free samples available.</p></div>
+    <div class="process-step fade-up" style="transition-delay:.3s"><div class="step-num">04</div><div class="step-icon">✨</div><div class="step-title">Peel & Transform</div><p class="step-desc">Easy peel & stick application. Step back and enjoy your art walls.</p></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="section-header fade-up">
+    <span class="section-eyebrow">Inspiration</span>
+    <h2 class="section-title">Real Rooms, Real <em>Beauty</em></h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="gallery-masonry">
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260491.jpg')"><img src="assets/1000260491.jpg" alt="Rose Gold"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260070.jpg')"><img src="assets/1000260070.jpg" alt="Black Marble"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260212.jpg')"><img src="assets/1000260212.jpg" alt="White Marble"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260510.jpg')"><img src="assets/1000260510.jpg" alt="3D Gold"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260354.jpg')"><img src="assets/1000260354.jpg" alt="Wood Panel"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260413.jpg')"><img src="assets/1000260413.jpg" alt="Walnut"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260111.jpg')"><img src="assets/1000260111.jpg" alt="White Carrara"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260491.jpg')"><img src="assets/1000260491.jpg" alt="Rose Gold 2"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+    <div class="gallery-item fade-up" onclick="openLightbox('assets/1000260070.jpg')"><img src="assets/1000260070.jpg" alt="Black 2"><div class="gallery-item-overlay"><span class="gallery-zoom">⊕</span></div></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-header fade-up">
+    <span class="section-eyebrow">Client Stories</span>
+    <h2 class="section-title">Walls That <em>Speak</em></h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="testimonials-track">
+    <div class="testimonial-card fade-up"><span class="quote-mark">"</span><p class="testimonial-text">The Rose Gold Marble wallpaper transformed my entire bedroom. Every guest is amazed. WallPalette quality is unmatched!</p><div class="testimonial-author"><div class="author-avatar">👩</div><div><div class="author-name">Priya Sharma</div><div class="author-loc">Mumbai, India</div><div class="author-stars">★★★★★</div></div></div></div>
+    <div class="testimonial-card fade-up" style="transition-delay:.1s"><span class="quote-mark">"</span><p class="testimonial-text">Peel & stick was so easy! The 3D Gold Diamond looks exactly like real luxury tiles. My living room is stunning now.</p><div class="testimonial-author"><div class="author-avatar">👨</div><div><div class="author-name">Rahul Mehta</div><div class="author-loc">Delhi, India</div><div class="author-stars">★★★★★</div></div></div></div>
+    <div class="testimonial-card fade-up" style="transition-delay:.2s"><span class="quote-mark">"</span><p class="testimonial-text">As an interior designer, WallPalette is my go-to for luxury projects. The Black Marble Elite is simply breathtaking.</p><div class="testimonial-author"><div class="author-avatar">👩‍🎨</div><div><div class="author-name">Anjali Nair</div><div class="author-loc">Kochi, India</div><div class="author-stars">★★★★★</div></div></div></div>
+    <div class="testimonial-card fade-up" style="transition-delay:.3s"><span class="quote-mark">"</span><p class="testimonial-text">Fast delivery, amazing packaging, and the Wood Panel looks incredible in my home office. Highly recommend!</p><div class="testimonial-author"><div class="author-avatar">👨‍💼</div><div><div class="author-name">Vikram Singh</div><div class="author-loc">Bangalore, India</div><div class="author-stars">★★★★☆</div></div></div></div>
+  </div>
+</section>
+
+<!-- RECENTLY VIEWED -->
+<section class="recently-viewed" id="recentlyViewed" style="display:none">
+  <div class="rv-header">
+    <div class="rv-title">
+      <span>Recently Viewed</span>
+      <em id="rvCountPill" class="rv-count-pill">0</em>
+    </div>
+    <button class="rv-clear" id="rvClear">Clear All</button>
+  </div>
+  <div class="rv-track-wrap">
+    <button class="rv-arrow left" id="rvLeft">‹</button>
+    <div class="rv-track" id="rvTrack"></div>
+    <button class="rv-arrow right" id="rvRight">›</button>
+  </div>
+</section>
+<div class="recently-viewed" id="rvEmptyState" style="display:none">
+  <div class="rv-header">
+    <div class="rv-title"><span>Recently Viewed</span></div>
+  </div>
+  <div class="rv-empty">
+    <div class="rv-empty-icon">👁</div>
+    <div>Browse products above — your recently viewed items will appear here</div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="newsletter-inner fade-up">
+    <span class="section-eyebrow">Stay Inspired</span>
+    <h2 class="section-title" style="margin-bottom:16px">Join Our <em>World</em></h2>
+    <p class="newsletter-sub">Get early access to new collections, exclusive offers, and interior design inspiration delivered to your inbox.</p>
+    <div class="newsletter-form">
+      <input class="newsletter-input" type="email" placeholder="Your email address">
+      <button class="newsletter-btn">Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <img class="footer-logo-img" src="assets/1000261089.jpg" alt="WallPalette">
+      <div class="footer-logo-sub">Premium Wallpapers</div>
+      <p>Premium peel & stick wallpapers crafted for spaces that deserve extraordinary beauty and detail.</p>
+      <div class="social-links">
+        <a class="social-link" href="#">𝕏</a>
+        <a class="social-link" href="#">f</a>
+        <a class="social-link" href="#">in</a>
+        <a class="social-link" href="#">📷</a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Collections</h4><ul><li><a href="#">Marble Series</a></li><li><a href="#">Wood Series</a></li><li><a href="#">3D Luxury</a></li><li><a href="#">Abstract</a></li><li><a href="#">Custom Murals</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Order a Sample</a></li><li><a href="#">Installation Guide</a></li><li><a href="#">Size Calculator</a></li><li><a href="#">Returns & Refunds</a></li><li><a href="#">FAQ</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="#">Our Story</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Press</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact Us</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 WallPalette. All rights reserved. Your Walls, Our Art.</p>
+    <div class="footer-payments">
+      <span class="payment-badge">VISA</span>
+      <span class="payment-badge">MC</span>
+      <span class="payment-badge">UPI</span>
+      <span class="payment-badge">PAYTM</span>
+    </div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- PURCHASE TOAST -->
+<div class="toast" id="purchaseToast">
+  <span class="toast-icon">🛍️</span>
+  <div class="toast-text">
+    <div class="toast-name" id="toastName"></div>
+    <div id="toastMsg"></div>
+    <div class="toast-time" id="toastTime"></div>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#">Home</a>
+  <a href="#">Collections</a>
+  <a href="#">Gallery</a>
+  <a href="#">About</a>
+  <a href="#">Contact</a>
+</div>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animateRing() { rx += (mx-rx)*.12; ry += (my-ry)*.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animateRing); }
+  animateRing();
+  document.querySelectorAll('a,button,.cat-card,.product-card,.gallery-item').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='52px'; ring.style.height='52px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='36px'; ring.style.height='36px'; });
+  });
+
+  // NAV
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+
+  // MOBILE MENU
+  const mobileMenu = document.getElementById('mobileMenu');
+  document.getElementById('hamburger').addEventListener('click', () => mobileMenu.classList.add('open'));
+  document.getElementById('mobileClose').addEventListener('click', () => mobileMenu.classList.remove('open'));
+
+  // FADE UP
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // STOCK BARS — animate on scroll
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        const fill = e.target.querySelector('.stock-bar-fill');
+        if(fill) { setTimeout(() => { fill.style.width = fill.dataset.width + '%'; }, 200); }
+        barObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.product-card').forEach(card => barObserver.observe(card));
+
+  // LIVE VIEWER COUNTERS
+  const viewerData = [
+    { id: 'viewer1', count: 23, interval: 2800 },
+    { id: 'viewer2', count: 17, interval: 3500 },
+    { id: 'viewer3', count: 31, interval: 4300 },
+    { id: 'viewer4', count: 28, interval: 3100 },
+    { id: 'viewer5', count: 19, interval: 3900 },
+    { id: 'viewer6', count: 14, interval: 4700 },
+  ];
+  viewerData.forEach(v => {
+    setInterval(() => {
+      const el = document.getElementById(v.id);
+      if(!el) return;
+      const r = Math.random();
+      let delta = 0;
+      if(r < 0.55) delta = 1;
+      else if(r < 0.80) delta = 0;
+      else delta = -1;
+      v.count = Math.min(60, Math.max(8, v.count + delta));
+      const dot = el.querySelector('.viewer-dot');
+      el.querySelector('.viewer-count').textContent = v.count;
+      if(delta > 0) { el.classList.add('up'); el.classList.remove('down'); el.style.background = 'rgba(10,10,10,.85)'; }
+      else if(delta < 0) { el.classList.add('down'); el.classList.remove('up'); el.style.background = 'rgba(30,10,10,.85)'; }
+      setTimeout(() => { el.style.background = ''; }, 600);
+    }, v.interval);
+  });
+
+  // WISHLIST & CART
+  let cartCount = 0;
+  const cartBtn = document.getElementById('cartBtn');
+  document.querySelectorAll('.wish-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      btn.textContent = btn.textContent === '♡' ? '♥' : '♡';
+      btn.style.color = btn.textContent === '♥' ? '#c0392b' : '';
+    });
+  });
+  document.querySelectorAll('.cart-add-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      cartCount++;
+      cartBtn.textContent = `🛒 Cart (${cartCount})`;
+      cartBtn.style.background = 'var(--gold)';
+      setTimeout(() => cartBtn.style.background = '', 800);
+    });
+  });
+
+  // PURCHASE TOAST
+  const toasts = [
+    { name: 'Anjali from Kochi', product: 'ordered Rose Gold Marble', time: '2 mins ago' },
+    { name: 'Rahul from Delhi', product: 'ordered Black Marble Elite', time: '4 mins ago' },
+    { name: 'Priya from Mumbai', product: 'ordered Teak Wood Panel', time: '1 min ago' },
+    { name: 'Vikram from Pune', product: 'ordered 3D Gold Diamond', time: '6 mins ago' },
+    { name: 'Divya from Chennai', product: 'ordered White Carrara Marble', time: '3 mins ago' },
+    { name: 'Arjun from Hyderabad', product: 'ordered Dark Walnut Wood', time: '5 mins ago' },
+  ];
+  let toastIdx = 0;
+  const toast = document.getElementById('purchaseToast');
+  function showToast() {
+    const t = toasts[toastIdx % toasts.length];
+    document.getElementById('toastName').textContent = t.name;
+    document.getElementById('toastMsg').textContent = t.product;
+    document.getElementById('toastTime').textContent = '🛍️ ' + t.time;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+    toastIdx++;
+  }
+  setTimeout(showToast, 4000);
+  setInterval(showToast, 18000);
+
+  // LIGHTBOX
+  function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('lightbox').addEventListener('click', e => {
+    if(e.target === document.getElementById('lightbox')) closeLightbox();
+  });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLightbox(); });
+
+  // RECENTLY VIEWED
+  const rvProducts = [
+    { id: 1, name: 'Rose Gold Marble',    price: '₹599', img: 'assets/1000260491.jpg', badge: 'Best Seller' },
+    { id: 2, name: '3D Gold Diamond',     price: '₹449', img: 'assets/1000260510.jpg', badge: 'Hot' },
+    { id: 3, name: 'Teak Wood Panel',     price: '₹699', img: 'assets/1000260354.jpg', badge: 'New' },
+    { id: 4, name: 'Black Marble Elite',  price: '₹549', img: 'assets/1000260070.jpg', badge: 'Top Pick' },
+    { id: 5, name: 'Dark Walnut Wood',    price: '₹749', img: 'assets/1000260413.jpg', badge: '' },
+    { id: 6, name: 'White Carrara',       price: '₹499', img: 'assets/1000260111.jpg', badge: 'Sale' },
+  ];
+
+  let rvViewed = []; // { id, time }
+  const rvSection   = document.getElementById('recentlyViewed');
+  const rvTrack     = document.getElementById('rvTrack');
+  const rvCountPill = document.getElementById('rvCountPill');
+  const rvLeft      = document.getElementById('rvLeft');
+  const rvRight     = document.getElementById('rvRight');
+
+  function timeAgo(ts) {
+    const s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60)  return 'Just now';
+    if (s < 120) return '1 min ago';
+    if (s < 300) return `${Math.floor(s/60)} mins ago`;
+    return 'Earlier';
+  }
+
+  function renderRV() {
+    if (!rvViewed.length) { rvSection.style.display = 'none'; return; }
+    rvSection.style.display = 'block';
+    rvCountPill.textContent = rvViewed.length;
+
+    rvTrack.innerHTML = '';
+    // newest first
+    [...rvViewed].reverse().forEach(v => {
+      const p = rvProducts.find(x => x.id === v.id);
+      if (!p) return;
+      const card = document.createElement('div');
+      card.className = 'rv-card';
+      card.innerHTML = `
+        ${p.badge ? `<div class="rv-card-badge">${p.badge}</div>` : ''}
+        <img class="rv-card-img" src="${p.img}" alt="${p.name}">
+        <div class="rv-card-info">
+          <div class="rv-card-name">${p.name}</div>
+          <div class="rv-card-price">${p.price}</div>
+          <div class="rv-card-time">👁 ${timeAgo(v.ts)}</div>
+        </div>`;
+      card.addEventListener('click', () => {
+        document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        // flash the matching product card
+        const cards = document.querySelectorAll('.product-card');
+        const idx = rvProducts.findIndex(x => x.id === p.id);
+        if (cards[idx]) {
+          cards[idx].style.outline = '2px solid var(--gold)';
+          cards[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => cards[idx].style.outline = '', 1800);
+        }
+      });
+      rvTrack.appendChild(card);
+    });
+  }
+
+  function trackView(productId) {
+    const existing = rvViewed.findIndex(v => v.id === productId);
+    if (existing !== -1) { rvViewed[existing].ts = Date.now(); }
+    else { rvViewed.push({ id: productId, ts: Date.now() }); }
+    renderRV();
+  }
+
+  // Track on card hover (300ms dwell)
+  document.querySelectorAll('.product-card').forEach((card, i) => {
+    let timer;
+    card.addEventListener('mouseenter', () => { timer = setTimeout(() => trackView(i + 1), 300); });
+    card.addEventListener('mouseleave', () => clearTimeout(timer));
+    // Also track on Buy Now or WhatsApp click
+    card.querySelectorAll('.btn-buy, .btn-wa').forEach(btn => {
+      btn.addEventListener('click', () => trackView(i + 1));
+    });
+  });
+
+  // Track on scroll-into-view (mobile friendly)
+  const rvScrollObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const cards = Array.from(document.querySelectorAll('.product-card'));
+        const idx   = cards.indexOf(e.target);
+        if (idx !== -1) setTimeout(() => trackView(idx + 1), 1500);
+      }
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('.product-card').forEach(c => rvScrollObserver.observe(c));
+
+  // Clear all
+  document.getElementById('rvClear').addEventListener('click', () => {
+    rvViewed = [];
+    rvSection.style.display = 'none';
+  });
+
+  // Scroll arrows
+  rvLeft.addEventListener('click',  () => rvTrack.scrollBy({ left: -200, behavior: 'smooth' }));
+  rvRight.addEventListener('click', () => rvTrack.scrollBy({ left:  200, behavior: 'smooth' }));
+
+  // Refresh timestamps every 30s
+  setInterval(() => { if (rvViewed.length) renderRV(); }, 30000);
+
+  // QUANTITY SELECTOR
+  function changeQty(btn, delta) {
+    const wrap   = btn.closest('.product-info');
+    const input  = wrap.querySelector('.qty-display');
+    const total  = wrap.querySelector('.qty-total span');
+    const waBtn  = wrap.querySelector('.btn-wa');
+
+    let qty = parseInt(input.value) + delta;
+    qty = Math.min(10, Math.max(1, qty));
+    input.value = qty;
+
+    // read base price from data stored on wa button
+    const basePrice = parseInt(waBtn.dataset.base);
+    const newTotal  = basePrice * qty;
+    total.textContent = '₹' + newTotal.toLocaleString('en-IN');
+
+    // flash gold
+    total.style.color = '#c9a96e';
+    setTimeout(() => total.style.color = '', 500);
+  }
+
+  // WHATSAPP SEND FUNCTION with qty
+  function sendWAQty(btn, name, basePrice, oldPrice, size, pack, finish) {
+    const wrap = btn.closest('.product-info');
+    // store base price on button for qty calc
+    btn.dataset.base = basePrice;
+    const qty   = parseInt(wrap.querySelector('.qty-display').value) || 1;
+    const total = basePrice * qty;
+    const msg =
+      `Hi! I want to order 🛒\n\n` +
+      `*${name}*\n` +
+      `━━━━━━━━━━━━━━\n` +
+      `💰 Price  : ₹${basePrice} _(was ${oldPrice})_\n` +
+      `📐 Size   : ${size}\n` +
+      `📦 Pack   : ${pack}\n` +
+      `✨ Finish : ${finish}\n` +
+      `🔢 Qty    : ${qty}\n` +
+      `💵 Total  : ₹${total.toLocaleString('en-IN')}\n` +
+      `━━━━━━━━━━━━━━\n` +
+      `Please confirm availability & delivery! 🙏`;
+    const encoded = encodeURIComponent(msg);
+    window.open(`https://wa.me/917907564542?text=${encoded}`, '_blank');
+  }
+
+  // init base price on each wa button
+  document.querySelectorAll('.btn-wa').forEach(btn => {
+    const onclickStr = btn.getAttribute('onclick') || '';
+    const match = onclickStr.match(/sendWAQty\([^,]+,(\d+)/);
+    if (match) btn.dataset.base = match[1];
+  });
+
+  // NEWSLETTER
+  document.querySelector('.newsletter-btn').addEventListener('click', () => {
+    const input = document.querySelector('.newsletter-input');
+    if(input.value && input.value.includes('@')) {
+      input.value = '';
+      input.placeholder = '✓ Thank you for subscribing!';
+      input.style.borderColor = 'var(--gold)';
+      setTimeout(() => { input.placeholder = 'Your email address'; input.style.borderColor = ''; }, 3000);
+    } else {
+      input.style.borderColor = '#c0392b';
+      setTimeout(() => input.style.borderColor = '', 1500);
+    }
+  });
+</script>
+</body>
+</html>
